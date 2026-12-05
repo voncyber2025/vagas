@@ -78,6 +78,15 @@ h2{font-family:Fraunces,serif;font-size:20px;margin:0 0 4px}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .legend button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-size:13px;display:flex;align-items:center;gap:7px}
 .legend button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ufbar{flex-basis:100%;display:flex;align-items:center;gap:6px;overflow-x:auto;white-space:nowrap;min-height:30px;padding-bottom:2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
+.ufbar .lbl{font-size:12px;opacity:.85;margin-right:4px;flex:none}
+.ufbar button{flex:none;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:3px 9px;font-size:12px;display:flex;gap:5px;align-items:center}
+.ufbar button b{color:var(--accent2);font-variant-numeric:tabular-nums}
+.ufbar button:hover{background:rgba(255,255,255,.18)}
+.ufbar button.on{background:#fff;color:var(--accent);border-color:#fff}
+.ufbar button.on b{color:var(--accent)}
+.ufbar button.back{background:none;border-color:transparent;text-decoration:underline;opacity:.9}
+.ufbar .sep{opacity:.5;flex:none}
 .ufs{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
 .ufs h3{font-size:14px;margin:0 0 8px;font-weight:700}
 .ufs .lst{display:flex;flex-wrap:wrap;gap:6px}
@@ -158,7 +167,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:0 0 30px}
   .cols{flex:1;min-height:0;align-items:stretch}
   .cols>.card{min-height:0;display:flex;flex-direction:column;padding:14px 16px;overflow:hidden}
   .cols>.card:first-child{overflow:auto}
-  #map{max-height:calc(100vh - 290px);min-height:260px;flex:none}
+  #map{max-height:calc(100vh - 390px);min-height:220px;flex:none}
   .list{flex:1;min-height:0;max-height:none}
   .filters{margin:8px 0}
   footer{display:none}
@@ -178,6 +187,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:0 0 30px}
       <button class="bell" id="bell" title="Ver só as vagas novas">🔔 <span id="bellTxt">Vagas novas</span><span class="cnt" id="bellCnt" hidden>0</span></button>
       <button class="btn" id="refreshBtn">↻ Atualizar</button>
     </div>
+    <div class="ufbar" id="ufs"></div>
   </div>
 </header>
 
@@ -197,7 +207,6 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:0 0 30px}
     <p class="hint" id="mapHint">Clique em uma região para ver as vagas. O selo laranja indica vagas novas.</p>
     <svg id="map" viewBox="0 0 613 639" role="img" aria-label="Mapa do Brasil por região"></svg>
     <div class="legend" id="legend"></div>
-    <div class="ufs" id="ufs"></div>
   </section>
 
   <section class="card">
@@ -476,22 +485,21 @@ function renderUfs(){
   const base=filtered(false,true);
   const c={}; base.forEach(j=>{if(j.uf)c[j.uf]=(c[j.uf]||0)+1});
   const ufs=Object.keys(c).sort((a,b)=>c[b]-c[a]);
-  const area=fArea.value, oque=area?` de ${area==="DP"?"DP":area}`:(fTipo.value?` de ${fTipo.value}`:"");
-  if(!ufs.length){box.innerHTML="";return}
-  let h=`<h3>Onde tem vagas${esc(oque)} abertas${SEL?" no "+REGIONS[SEL].nome:""}</h3><div class="lst">`+
-    ufs.map(u=>`<button data-uf="${u}" class="${SEL_UF===u?"on":""}" title="${STATES[u].n}">${u} <b>${c[u].toLocaleString("pt-BR")}</b></button>`).join("")+
-    (SEL_UF?`<button class="clear" data-uf="">limpar estado</button>`:"")+`</div>`;
-  if(SEL_UF){
+  const area=fArea.value, oque=area?` de ${area}`:(fTipo.value?` de ${fTipo.value}`:"");
+  if(!ufs.length){box.innerHTML=`<span class="lbl">Nenhum estado com vagas${esc(oque)} nesses filtros</span>`;return}
+  let h;
+  if(!SEL_UF){
+    h=`<span class="lbl">📍 Estados com vagas${esc(oque)}${SEL?" no "+REGIONS[SEL].nome:""}:</span>`+
+      ufs.map(u=>`<button data-uf="${u}" title="${STATES[u].n}">${u} <b>${c[u].toLocaleString("pt-BR")}</b></button>`).join("");
+  }else{
     const cc={},nome={}; base.filter(j=>j.uf===SEL_UF).forEach(j=>{const k=norm(j.local)||"-";cc[k]=(cc[k]||0)+1;nome[k]=j.local||"Cidade não informada"});
     const cids=Object.keys(cc).sort((a,b)=>cc[b]-cc[a]);
-    h+=`<div class="cid"><h3>Cidades em ${STATES[SEL_UF].n}</h3><div class="lst">`+
-      cids.slice(0,40).map(k=>`<button data-cid="${esc(k)}" class="${SEL_CID===k?"on":""}">${esc(nome[k])} <b>${cc[k]}</b></button>`).join("")+
-      (cids.length>40?`<span class="hint" style="margin:4px">+${cids.length-40} cidades (use a busca)</span>`:"")+
-      (SEL_CID?`<button class="clear" data-cid="">todas as cidades</button>`:"")+`</div></div>`;
+    h=`<button class="back" data-uf="">← todos os estados</button><button class="on" data-uf="${SEL_UF}" title="Clique para ver todos os estados">${SEL_UF} <b>${(c[SEL_UF]||0).toLocaleString("pt-BR")}</b></button><span class="sep">›</span>`+
+      cids.map(k=>`<button data-cid="${esc(k)}" class="${SEL_CID===k?"on":""}">${esc(nome[k])} <b>${cc[k]}</b></button>`).join("");
   }
   box.innerHTML=h;
   box.querySelectorAll("button[data-uf]").forEach(b=>b.onclick=()=>{const u=b.dataset.uf;SEL_UF=(u&&SEL_UF!==u)?u:null;SEL_CID=null;SHOWN=PAGE;renderList()});
-  box.querySelectorAll("button[data-cid]").forEach(b=>b.onclick=()=>{const k=b.dataset.cid;SEL_CID=(k&&SEL_CID!==k)?k:null;SHOWN=PAGE;renderList()});
+  box.querySelectorAll("button[data-cid]").forEach(b=>b.onclick=()=>{const k=b.dataset.cid;SEL_CID=(SEL_CID!==k)?k:null;SHOWN=PAGE;renderList()});
 }
 function select(r){
   SEL=r; SHOWN=PAGE;
