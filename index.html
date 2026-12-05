@@ -33,9 +33,9 @@ button{font:inherit;cursor:pointer}
 .btn{background:#fff;color:var(--accent);border:0;border-radius:8px;padding:9px 14px;font-weight:600;font-size:14px}
 .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
 .status{font-size:12px;opacity:.75}
-main{max-width:1680px;margin:0 auto;padding:22px 24px 40px;display:grid;grid-template-columns:minmax(340px,0.85fr) minmax(380px,1.35fr);gap:22px;align-items:start}
-@media(min-width:901px){main>section.card:first-of-type{position:sticky;top:16px}}
-@media(max-width:900px){main{grid-template-columns:1fr}}
+main{max-width:1680px;margin:0 auto;padding:22px 24px 40px;display:flex;flex-direction:column;gap:16px}
+.cols{display:grid;grid-template-columns:minmax(340px,0.85fr) minmax(380px,1.35fr);gap:22px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -139,6 +139,29 @@ dialog input{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--lin
 .btn.solid{background:var(--accent);color:#fff}
 .btn.line{background:#fff;border:1px solid var(--line);color:var(--ink)}
 footer{text-align:center;font-size:12px;color:var(--muted);padding:0 0 30px}
+@media(min-width:901px) and (min-height:600px){
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  header{padding:12px 24px 10px;flex:none}
+  h1{font-size:clamp(20px,2.2vw,26px)}
+  .sub{font-size:12.5px;margin-top:2px}
+  .areas{margin-top:6px}
+  main{flex:1;min-height:0;width:100%;padding:12px 24px 14px;gap:10px}
+  .banner,.newalert{padding:7px 14px;font-size:13px;border-radius:10px}
+  .newalert .big{font-size:18px;padding:0 10px}
+  .newalert .txt{font-size:13.5px}.newalert .txt small{display:inline;margin-left:8px}
+  .newalert button{padding:6px 12px;font-size:13px}
+  .kpis{gap:10px}
+  .kpi{padding:6px 12px;display:flex;align-items:baseline;gap:8px;border-radius:10px}
+  .kpi .v{font-size:19px}
+  .cols{flex:1;min-height:0;align-items:stretch}
+  .cols>.card{min-height:0;display:flex;flex-direction:column;padding:14px 16px;overflow:hidden}
+  .cols>.card:first-child{overflow:auto}
+  #map{max-height:calc(100vh - 290px);min-height:260px;flex:none}
+  .list{flex:1;min-height:0;max-height:none}
+  .filters{margin:8px 0}
+  footer{display:none}
+}
 </style>
 </head>
 <body>
@@ -167,6 +190,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:0 0 30px}
     <div class="kpi"><div class="v" id="kClk">–</div><div class="l">Acessadas por você</div></div>
   </div>
 
+  <div class="cols">
   <section class="card">
     <h2>Mapa de vagas</h2>
     <p class="hint" id="mapHint">Clique em uma região para ver as vagas. O selo laranja indica vagas novas.</p>
@@ -192,6 +216,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:0 0 30px}
     <div class="keyl"><span><i style="background:var(--new)"></i>Nova</span><span><i style="background:var(--seen)"></i>Vista</span><span><i style="background:var(--click)"></i>Acessada (você abriu a vaga)</span><span>· clique no título para abrir a vaga</span></div>
     <div class="list" id="list"></div>
   </section>
+  </div>
 </main>
 <footer id="foot"></footer>
 
