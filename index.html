@@ -217,10 +217,10 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:0 0 30px}
     <div class="filters">
       <select id="fTipo"><option value="">Todos os tipos</option><option>Emprego</option><option>Estágio</option><option>Jovem Aprendiz</option></select>
       <select id="fEsc"><option value="">Qualquer escolaridade</option></select>
-      <select id="fArea"><option value="">Todas as áreas</option><option>Financeiro</option><option>Contábil</option><option>Administrativo</option><option value="DP">DP (Departamento Pessoal)</option></select>
-      <select id="fCand"><option value="">Qualquer candidatura</option><option value="site">Pelo site</option><option value="email">📧 Envio por e-mail</option></select>
+      <select id="fArea" hidden style="display:none"><option value="">Todas as áreas</option><option>Financeiro</option><option>Contábil</option><option>Administrativo</option><option value="DP">DP (Departamento Pessoal)</option></select>
+      <select id="fCand" hidden style="display:none"><option value="">Qualquer candidatura</option><option value="site">Pelo site</option><option value="email">📧 Envio por e-mail</option></select>
       <select id="fVis"><option value="">Vistas e não vistas</option><option value="nao">Só não vistas</option><option value="vista">Só vistas</option><option value="clicada">Só acessadas</option></select>
-      <select id="fFonte"><option value="">Todas as fontes</option></select>
+      <select id="fFonte" hidden style="display:none"><option value="">Todas as fontes</option></select>
       <select id="fOrd"><option value="new">Mais recentes</option><option value="emp">Empresa A–Z</option><option value="prazo">Prazo mais próximo</option></select>
       <label class="chk" id="fNovasL"><input type="checkbox" id="fNovas"> Só novas <b id="fNovasN"></b></label>
       <input id="fBusca" placeholder="Buscar cargo, empresa ou cidade">
