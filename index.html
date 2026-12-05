@@ -56,7 +56,7 @@ main{max-width:1680px;margin:0 auto;padding:22px 24px 40px;display:flex;flex-dir
 .newalert button{background:#fff;color:#d9480f;border:0;border-radius:8px;padding:9px 14px;font-weight:700}
 .bell{position:relative;background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px}
 .bell .cnt{position:absolute;top:-8px;right:-8px;background:var(--new);color:#fff;border-radius:12px;min-width:22px;height:22px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px;border:2px solid var(--accent)}
-.bell.has{animation:ring 2.4s ease-in-out infinite}
+.bell.has{background:var(--new);border-color:var(--new)}
 .bell .cnt[hidden]{display:none}
 @keyframes ring{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-12deg)}94%{transform:rotate(12deg)}97%{transform:rotate(-6deg)}}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;cursor:pointer;user-select:none}
@@ -139,6 +139,7 @@ dialog input{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--lin
 .btn.solid{background:var(--accent);color:#fff}
 .btn.line{background:#fff;border:1px solid var(--line);color:var(--ink)}
 footer{text-align:center;font-size:12px;color:var(--muted);padding:0 0 30px}
+.kpis,.newalert,.newalert.show{display:none!important} /* quantidades escondidas; as novas aparecem no sino do topo */
 @media(min-width:901px) and (min-height:600px){
   html,body{height:100%}
   body{display:flex;flex-direction:column;overflow:hidden}
@@ -174,7 +175,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:0 0 30px}
     </div>
     <div class="hbtns">
       <span class="status" id="status">Carregando…</span>
-      <button class="bell" id="bell" title="Vagas novas">🔔 Novas<span class="cnt" id="bellCnt" hidden>0</span></button>
+      <button class="bell" id="bell" title="Ver só as vagas novas">🔔 <span id="bellTxt">Vagas novas</span><span class="cnt" id="bellCnt" hidden>0</span></button>
       <button class="btn" id="refreshBtn">↻ Atualizar</button>
     </div>
   </div>
@@ -577,6 +578,7 @@ function fillSel(sel,vals,first,order){const cur=sel.value;const c={};JOBS.forEa
 function newUI(){
   const n=NEW.size, bc=$("bellCnt");
   bc.hidden=!n; bc.textContent=n; $("bell").classList.toggle("has",n>0);
+  $("bellTxt").textContent=n?(n===1?"1 vaga nova":n.toLocaleString("pt-BR")+" vagas novas"):"Nenhuma vaga nova"; bc.hidden=true;
   $("fNovasN").textContent=n?`(${n})`:""; $("fNovasL").style.display=n?"":"none"; if(!n&&fNovas.checked)fNovas.checked=false;
   const a=$("newAlert"); a.classList.toggle("show",n>0);
   if(n){$("naN").textContent=n;$("naT").textContent=n===1?"1 vaga nova desde a sua última visita":`${n} vagas novas desde a sua última visita`;
