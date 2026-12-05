@@ -15,7 +15,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--accent);color:#fff;padding:22px 28px 18px}
-.hwrap{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.hwrap{max-width:1680px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
 h1{font-family:Fraunces,serif;font-size:clamp(22px,3.2vw,30px);margin:0;letter-spacing:-.3px}
 h1 span{color:var(--accent2)}
 .sub{opacity:.85;font-size:14px;margin-top:4px}
@@ -32,8 +32,9 @@ h1 span{color:var(--accent2)}
 button{font:inherit;cursor:pointer}
 .btn{background:#fff;color:var(--accent);border:0;border-radius:8px;padding:9px 14px;font-weight:600;font-size:14px}
 .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
-.status{font-size:12px;opacity:.85}
-main{max-width:1240px;margin:0 auto;padding:22px 20px 40px;display:grid;grid-template-columns:minmax(320px,1fr) minmax(340px,1.05fr);gap:22px}
+.status{font-size:12px;opacity:.75}
+main{max-width:1680px;margin:0 auto;padding:22px 24px 40px;display:grid;grid-template-columns:minmax(340px,0.85fr) minmax(380px,1.35fr);gap:22px;align-items:start}
+@media(min-width:901px){main>section.card:first-of-type{position:sticky;top:16px}}
 @media(max-width:900px){main{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
@@ -84,7 +85,8 @@ h2{font-family:Fraunces,serif;font-size:20px;margin:0 0 4px}
 .filters select,.filters input{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .filters input{flex:1;min-width:140px}
 .filters input[type=checkbox]{flex:0 0 auto;min-width:0;margin:0;accent-color:var(--new)}
-.list{display:flex;flex-direction:column;gap:10px;max-height:700px;overflow:auto;padding-right:4px}
+.list{display:flex;flex-direction:column;gap:10px;max-height:max(560px,calc(100vh - 330px));overflow:auto;padding-right:4px}
+@media(min-width:1440px){.list{display:grid;grid-template-columns:1fr 1fr;align-content:start}.list .more,.list .empty{grid-column:1/-1}}
 .job{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:12px 14px;position:relative;background:#fff;cursor:pointer;transition:background .15s}
 .job:hover{background:#fbfaf7}
 .job.isnew{border-color:#ffb38a;border-left-color:var(--new);background:#fffaf6}
@@ -149,12 +151,11 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:0 0 30px}
     <div class="kpi new"><div class="v" id="kNew">–</div><div class="l">Novas desde a última visita</div></div>
     <div class="kpi"><div class="v" id="kVis">–</div><div class="l">Vistas por você</div></div>
     <div class="kpi"><div class="v" id="kClk">–</div><div class="l">Acessadas por você</div></div>
-    <div class="kpi upd"><div class="l">📅 Última atualização das vagas</div><div class="v" id="kUpd">–</div><div class="l2" id="kUpd2"></div></div>
   </div>
 
   <section class="card">
     <h2>Mapa de vagas</h2>
-    <p class="hint">Clique em uma região para ver as vagas. O selo laranja indica vagas novas.</p>
+    <p class="hint" id="mapHint">Clique em uma região para ver as vagas. O selo laranja indica vagas novas.</p>
     <svg id="map" viewBox="0 0 613 639" role="img" aria-label="Mapa do Brasil por região"></svg>
     <div class="legend" id="legend"></div>
   </section>
@@ -368,52 +369,69 @@ function markNew(jobs){
 /* ---------- map ---------- */
 const svgNS="http://www.w3.org/2000/svg";
 function el(t,a={},p){const e=document.createElementNS(svgNS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+let MAP_LAYER=null, MAP_POS={}, STATE_TITLES={};
 function buildMap(){
   const svg=document.getElementById("map"); svg.innerHTML="";
   const groups={};
   for(const r in REGIONS){
     const g=el("g",{class:"reg","data-r":r,tabindex:0,role:"button","aria-label":REGIONS[r].nome},svg);
-    REGIONS[r].ufs.forEach(u=>{const n=JOBS.filter(j=>j.uf===u).length;const p=el("path",{d:STATES[u].d,fill:COLORS[r]},g); el("title",{},p).textContent=`${STATES[u].n} — ${n} vaga${n!==1?"s":""}`});
+    REGIONS[r].ufs.forEach(u=>{const p=el("path",{d:STATES[u].d,fill:COLORS[r]},g); STATE_TITLES[u]=el("title",{},p)});
     g.addEventListener("click",()=>select(SEL===r?null:r));
     g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(SEL===r?null:r)}});
     groups[r]=g;
   }
-  const layer=el("g",{},svg);
-  const pos={};
-  for(const r in groups){const b=groups[r].getBBox(); pos[r]=[b.x+b.width/2,b.y+b.height/2]}
-  pos.NE[0]+=25; pos.NE[1]+=-5; pos.SE[0]+=5; pos.SE[1]+=10; pos.S[1]+=-5; pos.CO[1]+=5;
+  MAP_LAYER=el("g",{},svg);
+  for(const r in groups){const b=groups[r].getBBox(); MAP_POS[r]=[b.x+b.width/2,b.y+b.height/2]}
+  MAP_POS.NE[0]+=25; MAP_POS.NE[1]+=-5; MAP_POS.SE[0]+=5; MAP_POS.SE[1]+=10; MAP_POS.S[1]+=-5; MAP_POS.CO[1]+=5;
+  drawBadges();
+}
+function filtroResumo(){
+  const p=[]; if(fArea.value)p.push(fArea.value==="DP"?"DP":fArea.value); if(fTipo.value)p.push(fTipo.value);
+  if(fEsc.value)p.push(fEsc.value); if(fCand.value)p.push(fCand.value==="email"?"envio por e-mail":"candidatura pelo site");
+  if(fFonte.value)p.push(fFonte.value); if(fVis.value)p.push({nao:"não vistas",vista:"vistas",clicada:"acessadas"}[fVis.value]);
+  if(fNovas.checked)p.push("só novas"); if(fBusca.value.trim())p.push(`"${fBusca.value.trim()}"`);
+  return p;
+}
+function drawBadges(){
+  if(!MAP_LAYER) return;
+  const base=filtered(true);
+  MAP_LAYER.innerHTML="";
+  for(const u in STATE_TITLES){const n=base.filter(j=>j.uf===u).length;STATE_TITLES[u].textContent=`${STATES[u].n} — ${n} vaga${n!==1?"s":""}`}
   for(const r in REGIONS){
-    const jobs=JOBS.filter(j=>j.reg===r), n=jobs.length, nn=jobs.filter(j=>NEW.has(j.key)).length;
-    const [x,y]=pos[r]; const rad=n>999?31:n>99?27:23;
-    const b=el("g",{class:"badge"},layer);
+    const jobs=base.filter(j=>j.reg===r), n=jobs.length, nn=jobs.filter(j=>NEW.has(j.key)).length;
+    const [x,y]=MAP_POS[r]; const rad=n>999?31:n>99?27:23;
+    const b=el("g",{class:"badge"},MAP_LAYER);
     el("circle",{cx:x,cy:y,r:rad,fill:"#1b2430"},b);
     el("text",{x,y,"font-size":n>999?15:n>99?16:19},b).textContent=n.toLocaleString("pt-BR");
-    const lbl=el("text",{x,y:y+rad+13,"font-size":12,style:"fill:#1b2430;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px"},b); lbl.textContent=REGIONS[r].nome;
+    el("text",{x,y:y+rad+13,"font-size":12,style:"fill:#1b2430;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px"},b).textContent=REGIONS[r].nome;
     if(nn){
-      const g=el("g",{class:"newtag pulse"},layer);
+      const g=el("g",{class:"newtag pulse"},MAP_LAYER);
       const w=String(nn).length*7+48;
       el("rect",{x:x+rad-14,y:y-rad-10,width:w,height:20,rx:10},g);
       el("text",{x:x+rad-14+w/2,y:y-rad},g).textContent=`+${nn} nova${nn>1?"s":""}`;
     }
   }
+  const f=filtroResumo(), hint=document.getElementById("mapHint");
+  if(hint) hint.innerHTML=f.length?`Mostrando só: <b>${esc(f.join(" · "))}</b>. Clique em uma região para ver as vagas.`:"Clique em uma região para ver as vagas. O selo laranja indica vagas novas.";
 }
 function legend(){
   const L=document.getElementById("legend"); L.innerHTML="";
+  const base=filtered(true);
   const all=document.createElement("button");
-  all.className=SEL?"":"on"; all.innerHTML=`Brasil <span class="n">${JOBS.length.toLocaleString("pt-BR")}</span>`; all.onclick=()=>select(null); L.appendChild(all);
+  all.className=SEL?"":"on"; all.innerHTML=`Brasil <span class="n">${base.length.toLocaleString("pt-BR")}</span>`; all.onclick=()=>select(null); L.appendChild(all);
   for(const r in REGIONS){
-    const jobs=JOBS.filter(j=>j.reg===r), nn=jobs.filter(j=>NEW.has(j.key)).length;
+    const jobs=base.filter(j=>j.reg===r), nn=jobs.filter(j=>NEW.has(j.key)).length;
     const b=document.createElement("button"); b.className=SEL===r?"on":"";
     b.innerHTML=`<span class="dot" style="background:${COLORS[r]}"></span>${REGIONS[r].nome} <span class="n">${jobs.length.toLocaleString("pt-BR")}</span>${nn?`<span class="nn">+${nn}</span>`:""}`;
     b.onclick=()=>select(SEL===r?null:r); L.appendChild(b);
   }
-  const semUF=JOBS.filter(j=>!j.reg).length;
+  const semUF=base.filter(j=>!j.reg).length;
   if(semUF){const s=document.createElement("span");s.className="hint";s.style.alignSelf="center";s.style.margin="0";s.textContent=`${semUF} sem estado informado (aparecem em "Brasil")`;L.appendChild(s)}
 }
 function select(r){
   SEL=r; SHOWN=PAGE;
   document.querySelectorAll(".reg").forEach(g=>g.classList.toggle("dim",!!r&&g.dataset.r!==r));
-  legend(); renderList();
+  renderList();
   try{history.replaceState(null,"",r?"#"+r.toLowerCase():location.pathname)}catch(e){}
 }
 
@@ -421,9 +439,9 @@ function select(r){
 function diasTxt(d){ if(d==null) return "Data não informada"; if(d===0) return "Postada hoje"; if(d===1) return "Postada há 1 dia"; return `Postada há ${d} dias` }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 let CUR=[];
-function filtered(){
+function filtered(semRegiao){
   const tipo=fTipo.value, area=fArea.value, escF=fEsc.value, so=fNovas.checked, vis=fVis.value, fonte=fFonte.value, cand=fCand.value, q=norm(fBusca.value), ord=fOrd.value;
-  let L=JOBS.filter(j=>(!SEL||j.reg===SEL)&&(!tipo||j.tipo===tipo)&&(!area||j.area===area)&&(!escF||j.esc===escF)&&(!so||NEW.has(j.key))&&(!fonte||j.fonte===fonte)&&(!cand||(cand==="email"?!!j.email:!j.email))
+  let L=JOBS.filter(j=>(!SEL||semRegiao||j.reg===SEL)&&(!tipo||j.tipo===tipo)&&(!area||j.area===area)&&(!escF||j.esc===escF)&&(!so||NEW.has(j.key))&&(!fonte||j.fonte===fonte)&&(!cand||(cand==="email"?!!j.email:!j.email))
     &&(!vis||(vis==="nao"?!VISTAS.has(j.key)&&!CLICADAS.has(j.key):vis==="vista"?VISTAS.has(j.key)&&!CLICADAS.has(j.key):CLICADAS.has(j.key)))
     &&(!q||norm(j.vaga+" "+j.empresa+" "+j.local+" "+(j.uf||"")+" "+(j.uf?STATES[j.uf].n:"")).includes(q)));
   const P=j=>j.prazo?j.prazo.getTime():9e15;
@@ -444,6 +462,7 @@ function cardHTML(j,i){
 }
 function renderList(){
   CUR=filtered();
+  drawBadges(); legend();
   document.getElementById("listTitle").textContent=SEL?`Vagas no ${REGIONS[SEL].nome}`:"Todas as vagas";
   const nn=CUR.filter(j=>NEW.has(j.key)).length, nv=CUR.filter(j=>!VISTAS.has(j.key)&&!CLICADAS.has(j.key)).length;
   document.getElementById("listHint").textContent=`${CUR.length.toLocaleString("pt-BR")} vaga${CUR.length!==1?"s":""}${nn?` · ${nn} nova${nn>1?"s":""}`:""} · ${nv.toLocaleString("pt-BR")} não vista${nv!==1?"s":""}${SEL?` · ${REGIONS[SEL].ufs.join(", ")}`:""}`;
@@ -520,15 +539,10 @@ async function refresh(){
     newUI();
     const mods=(info||[]).filter(o=>o.ok&&o.mod).map(o=>({n:o.nome,d:o.mod})).filter(o=>!isNaN(o.d));
     const now=new Date();
-    if(demo&&!empty){$("kUpd").textContent="Dados de exemplo";$("kUpd2").textContent="Conecte as planilhas para ver a data real"}
-    else if(mods.length){
-      const md=new Date(Math.max(...mods.map(o=>o.d)));
-      const dd=Math.floor((new Date().setHours(0,0,0,0)-new Date(md).setHours(0,0,0,0))/864e5);
-      $("kUpd").textContent=fmt(md)+(dd===0?" (hoje)":dd===1?" (ontem)":` (há ${dd} dias)`);
-      $("kUpd2").textContent=(mods.length>1?mods.map(o=>`${o.n}: ${fmt(o.d)}`).join(" · ")+" · ":"")+"Consultado em "+fmt(now)}
-    else{$("kUpd").textContent=fmt(now);$("kUpd2").textContent="Horário em que as vagas foram puxadas"}
+    let atualizado="";
+    if(!(demo&&!empty)&&mods.length){const md=new Date(Math.max(...mods.map(o=>o.d)));atualizado="Vagas atualizadas em "+md.toLocaleDateString("pt-BR")}
     buildMap(); const h=location.hash.slice(1).toUpperCase(); select(REGIONS[h]?h:SEL);
-    $("status").textContent="Consultado às "+now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+    $("status").textContent=atualizado||(demo?"Dados de exemplo":"");
   }catch(e){
     ban.className="banner show"; ban.textContent=(e&&e.message)||"Erro ao carregar as planilhas.";
     $("status").textContent="Falha ao atualizar";
