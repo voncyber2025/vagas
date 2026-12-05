@@ -5,6 +5,7 @@
 
 const FONTES = [
   { nome: "Busca Python", id: "10UT_hgZJPM36ZsPx0dtf7XHzH9LE75d0GJsPDyHujA4", gid: "1459990496" },
+  { nome: "Vagas Contabeis", id: "1kw7NFiKOFEtD8vfMh9BjjnPaaU5s8kP3qu9s_vbGNbc", gid: "0" },
 ];
 
 function lerCSV(texto) {

@@ -479,24 +479,25 @@ function legend(){
     b.innerHTML=`<span class="dot" style="background:${COLORS[r]}"></span>${REGIONS[r].nome} <span class="n">${jobs.length.toLocaleString("pt-BR")}</span>${nn?`<span class="nn">+${nn}</span>`:""}`;
     b.onclick=()=>select(SEL===r?null:r); L.appendChild(b);
   }
-  const semUF=base.filter(j=>!j.reg).length;
-  if(semUF){const s=document.createElement("span");s.className="hint";s.style.alignSelf="center";s.style.margin="0";s.textContent=`${semUF} sem estado informado (aparecem em "Brasil")`;L.appendChild(s)}
+  const semUF=base.filter(j=>j.nac).length;
+  if(semUF){const s=document.createElement("span");s.className="hint";s.style.alignSelf="center";s.style.margin="0";s.textContent=`🇧🇷 ${semUF.toLocaleString("pt-BR")} vagas para todo o Brasil/remotas (entram em qualquer região ou estado)`;L.appendChild(s)}
 }
 function renderUfs(){
   const box=document.getElementById("ufs"); if(!box) return;
   const base=filtered(false,true);
-  const c={}; base.forEach(j=>{if(j.uf)c[j.uf]=(c[j.uf]||0)+1});
+  const c={}; let nac=0; base.forEach(j=>{if(j.nac)nac++; else if(j.uf)c[j.uf]=(c[j.uf]||0)+1});
   const ufs=Object.keys(c).sort((a,b)=>c[b]-c[a]);
+  const chipBR=nac?`<button data-uf="BR" class="${SEL_UF==="BR"?"on":""}" title="Vagas remotas ou para todo o Brasil — aparecem também em qualquer estado escolhido">🇧🇷 Todo o Brasil / remoto <b>${nac.toLocaleString("pt-BR")}</b></button>`:"";
   const area=fArea.value, oque=area?` de ${area}`:(fTipo.value?` de ${fTipo.value}`:"");
-  if(!ufs.length){box.innerHTML=`<span class="lbl">Nenhum estado com vagas${esc(oque)} nesses filtros</span>`;return}
+  if(!ufs.length&&!nac){box.innerHTML=`<span class="lbl">Nenhum estado com vagas${esc(oque)} nesses filtros</span>`;return}
   let h;
-  if(!SEL_UF){
-    h=`<span class="lbl">📍 Estados com vagas${esc(oque)}${SEL?" no "+REGIONS[SEL].nome:""}:</span>`+
+  if(!SEL_UF||SEL_UF==="BR"){
+    h=`<span class="lbl">📍 Estados com vagas${esc(oque)}${SEL?" no "+REGIONS[SEL].nome:""}:</span>`+chipBR+
       ufs.map(u=>`<button data-uf="${u}" title="${STATES[u].n}">${u} <b>${c[u].toLocaleString("pt-BR")}</b></button>`).join("");
   }else{
-    const cc={},nome={}; base.filter(j=>j.uf===SEL_UF).forEach(j=>{const k=norm(j.local)||"-";cc[k]=(cc[k]||0)+1;nome[k]=j.local||"Cidade não informada"});
+    const cc={},nome={}; base.filter(j=>j.uf===SEL_UF&&!j.nac).forEach(j=>{const k=norm(j.local)||"-";cc[k]=(cc[k]||0)+1;nome[k]=j.local||"Cidade não informada"});
     const cids=Object.keys(cc).sort((a,b)=>cc[b]-cc[a]);
-    h=`<button class="back" data-uf="">← todos os estados</button><button class="on" data-uf="${SEL_UF}" title="Clique para ver todos os estados">${SEL_UF} <b>${(c[SEL_UF]||0).toLocaleString("pt-BR")}</b></button><span class="sep">›</span>`+
+    h=`<button class="back" data-uf="">← todos os estados</button><button class="on" data-uf="${SEL_UF}" title="Clique para ver todos os estados">${SEL_UF} <b>${(c[SEL_UF]||0).toLocaleString("pt-BR")}</b></button><span class="sep">›</span>`+(nac?`<span class="lbl" title="Vagas remotas ou para todo o Brasil, incluídas na lista">+ ${nac.toLocaleString("pt-BR")} para todo o Brasil</span>`:"")+
       cids.map(k=>`<button data-cid="${esc(k)}" class="${SEL_CID===k?"on":""}">${esc(nome[k])} <b>${cc[k]}</b></button>`).join("");
   }
   box.innerHTML=h;
@@ -517,7 +518,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 let CUR=[];
 function filtered(semRegiao,semUF){
   const tipo=fTipo.value, area=fArea.value, escF=fEsc.value, so=fNovas.checked, vis=fVis.value, fonte=fFonte.value, cand=fCand.value, q=norm(fBusca.value), ord=fOrd.value;
-  let L=JOBS.filter(j=>(!SEL||semRegiao||j.reg===SEL)&&(semUF||((!SEL_UF||j.uf===SEL_UF)&&(!SEL_CID||norm(j.local)===SEL_CID)))&&(!tipo||j.tipo===tipo)&&(!area||j.area===area)&&(!escF||j.esc===escF)&&(!so||NEW.has(j.key))&&(!fonte||j.fonte===fonte)&&(!cand||(cand==="email"?!!j.email:!j.email))
+  let L=JOBS.filter(j=>(!SEL||semRegiao||j.reg===SEL||j.nac)&&(semUF||(SEL_UF==="BR"?j.nac:((!SEL_UF||j.uf===SEL_UF||j.nac)&&(!SEL_CID||norm(j.local)===SEL_CID||j.nac))))&&(!tipo||j.tipo===tipo)&&(!area||j.area===area)&&(!escF||j.esc===escF)&&(!so||NEW.has(j.key))&&(!fonte||j.fonte===fonte)&&(!cand||(cand==="email"?!!j.email:!j.email))
     &&(!vis||(vis==="nao"?!VISTAS.has(j.key)&&!CLICADAS.has(j.key):vis==="vista"?VISTAS.has(j.key)&&!CLICADAS.has(j.key):CLICADAS.has(j.key)))
     &&(!q||norm(j.vaga+" "+j.empresa+" "+j.local+" "+(j.uf||"")+" "+(j.uf?STATES[j.uf].n:"")).includes(q)));
   const P=j=>j.prazo?j.prazo.getTime():9e15;
@@ -536,9 +537,10 @@ function renderList(){
   CUR=filtered();
   drawBadges(); legend(); renderUfs();
   const cidNome=SEL_CID?(CUR.find(j=>norm(j.local)===SEL_CID)||{}).local:"";
-  document.getElementById("listTitle").textContent=SEL_CID?`Vagas em ${cidNome} – ${SEL_UF}`:SEL_UF?`Vagas em ${STATES[SEL_UF].n}`:SEL?`Vagas no ${REGIONS[SEL].nome}`:"Todas as vagas";
+  document.getElementById("listTitle").textContent=SEL_UF==="BR"?"Vagas para todo o Brasil / remotas":SEL_CID?`Vagas em ${cidNome} – ${SEL_UF}`:SEL_UF?`Vagas em ${STATES[SEL_UF].n}`:SEL?`Vagas no ${REGIONS[SEL].nome}`:"Todas as vagas";
+  const nacN=(SEL||SEL_UF)&&SEL_UF!=="BR"?CUR.filter(j=>j.nac).length:0;
   const nn=CUR.filter(j=>NEW.has(j.key)).length, nv=CUR.filter(j=>!VISTAS.has(j.key)&&!CLICADAS.has(j.key)).length;
-  document.getElementById("listHint").textContent=`${CUR.length.toLocaleString("pt-BR")} vaga${CUR.length!==1?"s":""}${nn?` · ${nn} nova${nn>1?"s":""}`:""} · ${nv.toLocaleString("pt-BR")} não vista${nv!==1?"s":""}${SEL?` · ${REGIONS[SEL].ufs.join(", ")}`:""}`;
+  document.getElementById("listHint").textContent=`${CUR.length.toLocaleString("pt-BR")} vaga${CUR.length!==1?"s":""}${nn?` · ${nn} nova${nn>1?"s":""}`:""} · ${nv.toLocaleString("pt-BR")} não vista${nv!==1?"s":""}${SEL&&!SEL_UF?` · ${REGIONS[SEL].ufs.join(", ")}`:""}${nacN?` · inclui ${nacN.toLocaleString("pt-BR")} para todo o Brasil/remotas`:""}`;
   const box=document.getElementById("list");
   if(!CUR.length){box.innerHTML=`<div class="empty">${fCand.value==="email"&&!JOBS.some(j=>j.email)?"Ainda não há vagas com envio por e-mail. Assim que as planilhas tiverem a coluna <b>E-mail</b> preenchida, elas aparecem aqui.":"Nenhuma vaga encontrada com esses filtros."}</div>`;return}
   box.innerHTML=CUR.slice(0,SHOWN).map(cardHTML).join("")+(CUR.length>SHOWN?`<button class="more" id="more">Mostrar mais ${Math.min(PAGE,CUR.length-SHOWN)} de ${(CUR.length-SHOWN).toLocaleString("pt-BR")} restantes</button>`:"");
@@ -614,6 +616,7 @@ async function refresh(){
       const tk=[norm(j.vaga).replace(/[^a-z0-9]+/g," ").trim(),norm(j.empresa),norm(j.local)].join("|");
       const conf=/confidencial|nao divulgad/.test(norm(j.empresa)), palavras=norm(j.vaga).split(/[^a-z0-9]+/).filter(w=>w.length>2).length;
       if((!conf||palavras>=3)&&j.local&&seenT.has(tk)) continue;
+      j.nac=!j.uf||/remot|home office|todo (o )?brasil|nacional/.test(norm((j.modelo||"")+" "+j.local+" "+j.vaga));
       seenK.add(j.key); seenT.add(tk); JOBS.push(j)}
     markNew(JOBS);
     const fails=(info||[]).filter(o=>!o.ok);
