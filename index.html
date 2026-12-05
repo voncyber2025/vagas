@@ -114,7 +114,9 @@ h2{font-family:Fraunces,serif;font-size:20px;margin:0 0 4px}
 .job.vista h3{color:#4a5563;font-weight:600}
 .job.clicada{border-left-color:var(--click);background:#f3f7fc}
 .job.clicada h3{color:#3b4a5e}
-.job h3{font-size:15px;margin:0 0 3px}
+.job h3{font-size:14px;margin:0;line-height:1.35}
+.job h3 .tit{text-transform:uppercase;letter-spacing:.2px}
+.job h3 .emp{font-size:13px;font-weight:600;color:var(--accent);text-transform:none}
 .job h3 a{color:inherit;text-decoration:none}
 .job h3 a:hover{text-decoration:underline;color:var(--accent)}
 .job .mail{margin-top:6px;display:inline-flex}
@@ -391,7 +393,7 @@ function parse(rows,fonte){
     const dt=parseDate(g(I.data));
     const dias = dt? Math.max(0,Math.round((today-dt)/864e5)) : (g(I.dias)!==""&&!isNaN(+g(I.dias))? +g(I.dias): null);
     let empresa=g(I.emp)||"Empresa confidencial";
-    if(norm(empresa)===norm(vaga)) empresa="Empresa não informada";
+    if(norm(empresa)===norm(vaga)||/^(pagina de carreiras?|carreiras?|trabalhe conosco|vagas)$/.test(norm(empresa))) empresa="Empresa não informada";
     const tp=tipoOf(g(I.tipo),vaga);
     const [esc,escInf]=escOf(g(I.esc),tp,vaga);
     const link=/^https?:\/\//.test(g(I.link))?g(I.link):"";
@@ -526,8 +528,7 @@ function cardHTML(j,i){
   const nv=NEW.has(j.key), ck=CLICADAS.has(j.key), vs=VISTAS.has(j.key)&&!ck;
   const titulo=j.link?`<a href="${esc(j.link)}" target="_blank" rel="noopener" data-act="link">${esc(j.vaga)}</a>`:esc(j.vaga);
   return `<article class="job${nv?" isnew":""}${vs?" vista":""}${ck?" clicada":""}" data-i="${i}" title="${nv?"Nova · ":""}${ck?"Acessada":vs?"Vista":"Não vista"}">
-    <h3>${titulo}</h3>
-    <div class="emp">${esc(j.empresa)}</div>${j.email?`
+    <h3><span class="tit">${titulo}</span><span class="emp"> · ${esc(j.empresa)}</span></h3>${j.email?`
     <div class="mail">📧 <b>${esc(j.email)}</b> <button data-act="copy">Copiar e-mail</button></div>`:""}
   </article>`;
 }
