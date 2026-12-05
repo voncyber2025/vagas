@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vagas FinCon — Financeiro, Contábil e Administrativo</title>
+<title>Vagas para Contabilidade, Financeiro e DP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -16,7 +16,7 @@
 body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--accent);color:#fff;padding:22px 28px 18px}
 .hwrap{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
-h1{font-family:Fraunces,serif;font-size:30px;margin:0;letter-spacing:-.3px}
+h1{font-family:Fraunces,serif;font-size:clamp(22px,3.2vw,30px);margin:0;letter-spacing:-.3px}
 h1 span{color:var(--accent2)}
 .sub{opacity:.85;font-size:14px;margin-top:4px}
 .areas{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
@@ -129,7 +129,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:0 0 30px}
 <header>
   <div class="hwrap">
     <div>
-      <h1>Vagas <span>FinCon</span></h1>
+      <h1>Vagas para <span>Contabilidade, Financeiro e DP</span></h1>
       <div class="sub">Oportunidades exclusivas nas áreas de finanças, contabilidade, administração e departamento pessoal em todo o Brasil</div>
       <div class="areas" id="chips"><button data-a="Financeiro">💰 Financeiro<i></i></button><button data-a="Contábil">📊 Contábil<i></i></button><button data-a="Administrativo">🗂️ Administrativo<i></i></button><button data-a="DP">👥 DP<i></i></button><button data-m="1">📧 Envio por e-mail<i></i></button></div>
     </div>
@@ -500,7 +500,7 @@ function newUI(){
   if(n){$("naN").textContent=n;$("naT").textContent=n===1?"1 vaga nova desde a sua última visita":`${n} vagas novas desde a sua última visita`;
     const por=[];for(const r in REGIONS){const k=JOBS.filter(j=>j.reg===r&&NEW.has(j.key)).length;if(k)por.push(`${REGIONS[r].nome}: ${k}`)}
     $("naS").textContent=por.join(" · ")}
-  document.title=(n?`(${n}) `:"")+"Vagas FinCon — Financeiro, Contábil e Administrativo";
+  document.title=(n?`(${n}) `:"")+"Vagas para Contabilidade, Financeiro e DP";
 }
 const fmt=d=>d.toLocaleDateString("pt-BR")+((d.getHours()||d.getMinutes())?" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"");
 async function refresh(){
@@ -538,7 +538,7 @@ async function refresh(){
 $("refreshBtn").onclick=refresh;
 
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1).toUpperCase();if(REGIONS[h]&&h!==SEL)select(h)});
-$("foot").textContent="Vagas FinCon · Financeiro, Contábil e Administrativo · vagas atualizadas a partir das planilhas do Google Drive";
+$("foot").textContent="Vagas para Contabilidade, Financeiro e DP · Financeiro, Contábil e Administrativo · vagas atualizadas a partir das planilhas do Google Drive";
 refresh();
 </script>
 </body>
