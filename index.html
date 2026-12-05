@@ -529,7 +529,14 @@ async function refresh(){
     const {sets,demo,empty,offline,info}=await loadAll();
     DEMO=demo;
     const seenK=new Set(); JOBS=[];
-    for(const s of sets) for(const j of parse(s.rows,s.nome)) if(!seenK.has(j.key)){seenK.add(j.key);JOBS.push(j)}
+    const seenT=new Set();
+    for(const s of sets) for(const j of parse(s.rows,s.nome)){
+      if(seenK.has(j.key)) continue;
+      // mesma vaga em sites diferentes: mesmo título + empresa + cidade (empresa confidencial só com título de 3+ palavras)
+      const tk=[norm(j.vaga).replace(/[^a-z0-9]+/g," ").trim(),norm(j.empresa),norm(j.local)].join("|");
+      const conf=/confidencial|nao divulgad/.test(norm(j.empresa)), palavras=norm(j.vaga).split(/[^a-z0-9]+/).filter(w=>w.length>2).length;
+      if((!conf||palavras>=3)&&j.local&&seenT.has(tk)) continue;
+      seenK.add(j.key); seenT.add(tk); JOBS.push(j)}
     markNew(JOBS);
     const fails=(info||[]).filter(o=>!o.ok);
     if(demo){ban.className="banner demo show";ban.innerHTML=empty?"As planilhas ainda não têm vagas. Exibindo <b>dados de exemplo</b>.":"Não foi possível falar com o servidor de vagas (/api/vagas). Exibindo <b>dados de exemplo</b>."}
